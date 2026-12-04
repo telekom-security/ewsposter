@@ -1,0 +1,27 @@
+<EWS-SimpleMessage version="3.0">
+  <Authentication>
+    <username>test</username>
+    <token>test</token>
+  </Authentication>
+  <Alert>
+    <Analyzer id="1234" />
+    <CreateTime tz="+0000">2025-01-01 12:00:00</CreateTime>
+    <Source category="ipv4" port="1234" protocol="tcp">192.0.2.1</Source>
+    <Target category="ipv4" port="80" protocol="tcp">192.0.2.1</Target>
+    <Request type="description">Wordpot Honeypot</Request>
+    <AdditionalData type="string" meaning="browser_family">Firefox</AdditionalData>
+    <AdditionalData type="string" meaning="browser_version">128.0</AdditionalData>
+    <AdditionalData type="string" meaning="os_family">Linux</AdditionalData>
+    <AdditionalData type="string" meaning="os_version">6.1</AdditionalData>
+    <AdditionalData type="string" meaning="device_family">Desktop</AdditionalData>
+    <AdditionalData type="string" meaning="user_agent">Synthetic Firefox/128.0</AdditionalData>
+    <AdditionalData type="string" meaning="url">/wp-login.php</AdditionalData>
+    <AdditionalData type="string" meaning="username">testuser</AdditionalData>
+    <AdditionalData type="string" meaning="password">testpassword</AdditionalData>
+    <AdditionalData type="string" meaning="plugin">synthetic-plugin</AdditionalData>
+    <AdditionalData type="string" meaning="hostname">synthetic-host</AdditionalData>
+    <AdditionalData type="string" meaning="externalIP">192.0.2.1</AdditionalData>
+    <AdditionalData type="string" meaning="internalIP">10.0.0.1</AdditionalData>
+    <AdditionalData type="string" meaning="uuid">00000000-0000-0000-0000-000000000001</AdditionalData>
+  </Alert>
+</EWS-SimpleMessage>

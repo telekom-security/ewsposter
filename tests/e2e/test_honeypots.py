@@ -111,6 +111,14 @@ def run_ewsposter(honeypot, tmp_path):
         ("cowrie", "overlapping_sessions"),
         ("cowrie", "duplicate_connect"),
         ("cowrie", "ignored_events"),
+        ("wordpot", "basic_request"),
+        ("wordpot", "full_request"),
+        ("wordpot", "login_attempt"),
+        ("wordpot", "plugin_request"),
+        ("wordpot", "multiple_requests"),
+        ("wordpot", "string_ports"),
+        ("wordpot", "invalid_json"),
+        ("wordpot", "missing_required_fields"),
     ],
 )
 def test_honeypot_output(honeypot, scenario, tmp_path):
