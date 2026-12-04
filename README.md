@@ -55,4 +55,5 @@ Take a look at the example **ews.cfg.default** and copy it via
 
     cp ews.cfg.default ews.cfg
 
-
+# Testing
+Run end-to-end tests from ewsposter/ directory with `python -m pytest tests/e2e -vv`

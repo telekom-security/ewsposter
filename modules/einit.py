@@ -252,7 +252,8 @@ def ecfg(name, version, functions):
     ECFG['hostname'] = getHostname(MODUL, ECFG)
 
     # Collection IP Config, Enviroment, lookup
-    IPCFG = getIP(MODUL, ECFG)
+    if any(not ECFG[ip] or ECFG[ip].lower() == "none" for ip in ("ip_int", "ip_ext")):
+        IPCFG = getIP(MODUL, ECFG)
 
     for place in ['ip_int', 'ip_ext']:
         for source in [f'env_{place}', f'file_{place}', f'connect_{place}']:
