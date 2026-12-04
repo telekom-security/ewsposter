@@ -27,7 +27,7 @@
   <Alert>
     <Analyzer id="1234" />
     <CreateTime tz="+0000">2025-01-01 12:01:00</CreateTime>
-    <Source category="ipv4" port="1234" protocol="tcp">192.0.2.2</Source>
+    <Source category="ipv4" port="1235" protocol="tcp">192.0.2.2</Source>
     <Target category="ipv4" port="443" protocol="tcp">192.0.2.1</Target>
     <Request type="description">Wordpot Honeypot</Request>
     <AdditionalData type="string" meaning="hostname">synthetic-host</AdditionalData>

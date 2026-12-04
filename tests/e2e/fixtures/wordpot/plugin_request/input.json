@@ -1,1 +1,0 @@
-{"timestamp": "2025-01-01T12:00:00.000000Z", "src_ip": "192.0.2.1", "src_port": 1234, "dest_port": 80, "url": "/wp-content/plugins/synthetic-plugin/", "plugin": "synthetic-plugin"}
