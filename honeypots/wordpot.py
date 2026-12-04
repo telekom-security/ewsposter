@@ -26,7 +26,12 @@ def wordpot(ECFG):
         if HONEYPOT.get('nodeid'): wordpot.data('analyzer_id', HONEYPOT['nodeid'])
 
         if line.get('timestamp'):
-            wordpot.data('timestamp', datetime.fromisoformat(line['timestamp']).strftime('%Y-%m-%d %H:%M:%S'))
+            try:
+                timestamp = datetime.fromisoformat(line['timestamp'])
+            except (ValueError, TypeError):
+                continue
+
+            wordpot.data('timestamp', timestamp.strftime('%Y-%m-%d %H:%M:%S'))
             wordpot.data('timezone', time.strftime('%z'))
         
         if line.get('src_ip'): wordpot.data('source_address', line['src_ip']) 
