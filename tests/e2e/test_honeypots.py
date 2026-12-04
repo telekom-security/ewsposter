@@ -65,10 +65,10 @@ def prepare_test_environment(honeypot, fixture_dir, tmp_path):
         config.write(config_file)
 
 
-def run_ewsposter(honeypot, tmp_path):
+def run_ewsposter(honeypot, tmp_path, timezone="UTC"):
     environment = {
         **os.environ,
-        "TZ": "UTC",
+        "TZ": timezone,
         "MY_HOSTNAME": "synthetic-host",
         "HONEY_UUID": "00000000-0000-0000-0000-000000000001",
     }
@@ -124,7 +124,7 @@ def test_honeypot_output(honeypot, scenario, tmp_path):
     fixture_dir = FIXTURES_DIR / honeypot / scenario
 
     prepare_test_environment(honeypot, fixture_dir, tmp_path)
-    run_ewsposter(honeypot, tmp_path)
+    run_ewsposter(honeypot, tmp_path, timezone="Europe/Berlin")
 
     expected_file = fixture_dir / "expected.ews"
     output_files = list((tmp_path / "spool").glob("*.ews"))
