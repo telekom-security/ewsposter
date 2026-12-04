@@ -1,0 +1,3 @@
+{"eventid":"cowrie.session.connect","src_ip":"192.0.2.1","session":"000000000006","sensor":"synthetic-cowrie","timestamp":"2025-01-01T12:05:00.000000Z","src_port":1234,"dst_ip":"10.0.0.1","dst_port":22,"protocol":"ssh"}
+{"eventid":"cowrie.client.version","src_ip":"192.0.2.1","session":"000000000006","sensor":"synthetic-cowrie","timestamp":"2025-01-01T12:05:01.000000Z","version":"b'SSH-2.0-OpenSSH_9.0'"}
+{"eventid":"cowrie.session.closed","src_ip":"192.0.2.1","session":"000000000006","sensor":"synthetic-cowrie","timestamp":"2025-01-01T12:05:02.000000Z","duration":"2.0"}

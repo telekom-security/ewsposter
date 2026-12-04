@@ -1,0 +1,19 @@
+<EWS-SimpleMessage version="3.0">
+  <Authentication>
+    <username>test</username>
+    <token>test</token>
+  </Authentication>
+  <Alert>
+    <Analyzer id="1234" />
+    <CreateTime tz="+0000">2025-01-01 12:10:00</CreateTime>
+    <Source category="ipv4" port="1234" protocol="tcp">192.0.2.1</Source>
+    <Target category="ipv4" port="22" protocol="tcp">192.0.2.1</Target>
+    <Request type="description">SSH Honeypot Cowrie</Request>
+    <AdditionalData type="string" meaning="sessionid">000000000011</AdditionalData>
+    <AdditionalData type="string" meaning="endtimetime">2025-01-01 12:10:02</AdditionalData>
+    <AdditionalData type="string" meaning="hostname">synthetic-host</AdditionalData>
+    <AdditionalData type="string" meaning="externalIP">192.0.2.1</AdditionalData>
+    <AdditionalData type="string" meaning="internalIP">10.0.0.1</AdditionalData>
+    <AdditionalData type="string" meaning="uuid">00000000-0000-0000-0000-000000000001</AdditionalData>
+  </Alert>
+</EWS-SimpleMessage>

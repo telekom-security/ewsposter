@@ -1,0 +1,42 @@
+<EWS-SimpleMessage version="3.0">
+  <Authentication>
+    <username>test</username>
+    <token>test</token>
+  </Authentication>
+  <Alert>
+    <Analyzer id="1234" />
+    <CreateTime tz="+0000">2025-01-01 12:08:00</CreateTime>
+    <Source category="ipv4" port="1234" protocol="tcp">192.0.2.1</Source>
+    <Target category="ipv4" port="22" protocol="tcp">192.0.2.1</Target>
+    <Request type="description">SSH Honeypot Cowrie</Request>
+    <AdditionalData type="string" meaning="sessionid">000000000009</AdditionalData>
+    <AdditionalData type="string" meaning="logintime">2025-01-01 12:08:02</AdditionalData>
+    <AdditionalData type="string" meaning="endtimetime">2025-01-01 12:08:07</AdditionalData>
+    <AdditionalData type="string" meaning="login">Success</AdditionalData>
+    <AdditionalData type="string" meaning="username">testuser</AdditionalData>
+    <AdditionalData type="string" meaning="password">testpassword</AdditionalData>
+    <AdditionalData type="string" meaning="input">['whoami']</AdditionalData>
+    <AdditionalData type="string" meaning="hostname">synthetic-host</AdditionalData>
+    <AdditionalData type="string" meaning="externalIP">192.0.2.1</AdditionalData>
+    <AdditionalData type="string" meaning="internalIP">10.0.0.1</AdditionalData>
+    <AdditionalData type="string" meaning="uuid">00000000-0000-0000-0000-000000000001</AdditionalData>
+  </Alert>
+  <Alert>
+    <Analyzer id="1234" />
+    <CreateTime tz="+0000">2025-01-01 12:08:01</CreateTime>
+    <Source category="ipv4" port="1234" protocol="tcp">192.0.2.2</Source>
+    <Target category="ipv4" port="22" protocol="tcp">192.0.2.1</Target>
+    <Request type="description">SSH Honeypot Cowrie</Request>
+    <AdditionalData type="string" meaning="sessionid">000000000010</AdditionalData>
+    <AdditionalData type="string" meaning="logintime">2025-01-01 12:08:03</AdditionalData>
+    <AdditionalData type="string" meaning="endtimetime">2025-01-01 12:08:06</AdditionalData>
+    <AdditionalData type="string" meaning="login">Success</AdditionalData>
+    <AdditionalData type="string" meaning="username">testuser</AdditionalData>
+    <AdditionalData type="string" meaning="password">testpassword</AdditionalData>
+    <AdditionalData type="string" meaning="input">['pwd']</AdditionalData>
+    <AdditionalData type="string" meaning="hostname">synthetic-host</AdditionalData>
+    <AdditionalData type="string" meaning="externalIP">192.0.2.1</AdditionalData>
+    <AdditionalData type="string" meaning="internalIP">10.0.0.1</AdditionalData>
+    <AdditionalData type="string" meaning="uuid">00000000-0000-0000-0000-000000000001</AdditionalData>
+  </Alert>
+</EWS-SimpleMessage>

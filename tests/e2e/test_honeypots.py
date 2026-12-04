@@ -14,8 +14,7 @@ ROOT_DIR = TEST_DIR.parents[1]
 FIXTURES_DIR = TEST_DIR / "fixtures"
 
 
-def prepare_test_environment(honeypot, tmp_path):
-    fixture_dir = FIXTURES_DIR / honeypot
+def prepare_test_environment(honeypot, fixture_dir, tmp_path):
 
     shutil.copyfile(fixture_dir / "input.json", tmp_path / "input.json")
 
@@ -29,25 +28,29 @@ def prepare_test_environment(honeypot, tmp_path):
         if section.lower() in config[section]:
             config[section][section.lower()] = "false"
 
-    config["MAIN"].update({
-        "homedir": str(tmp_path),
-        "logdir": str(tmp_path / "log"),
-        "spooldir": str(tmp_path / "spool"),
-        "ip_int": "10.0.0.1",
-        "ip_ext": "192.0.2.1",
-        "send_malware": "false",
-        "del_malware_after_send": "false",
-        "sendlimit": "400",
-        "contact": "test@example.invalid",
-    })
+    config["MAIN"].update(
+        {
+            "homedir": str(tmp_path),
+            "logdir": str(tmp_path / "log"),
+            "spooldir": str(tmp_path / "spool"),
+            "ip_int": "10.0.0.1",
+            "ip_ext": "192.0.2.1",
+            "send_malware": "false",
+            "del_malware_after_send": "false",
+            "sendlimit": "400",
+            "contact": "test@example.invalid",
+        }
+    )
 
-    config["EWS"].update({
-        "ews": "true",
-        "username": "test",
-        "token": "test",
-        "rhost_first": "https://example.invalid",
-        "rhost_second": "https://example.invalid",
-    })
+    config["EWS"].update(
+        {
+            "ews": "true",
+            "username": "test",
+            "token": "test",
+            "rhost_first": "https://example.invalid",
+            "rhost_second": "https://example.invalid",
+        }
+    )
 
     config["HPFEED"]["hpfeed"] = "false"
     config["EWSJSON"]["json"] = "false"
@@ -73,8 +76,10 @@ def run_ewsposter(honeypot, tmp_path):
     command = [
         sys.executable,
         str(ROOT_DIR / "ews.py"),
-        "-c", str(tmp_path),
-        "-m", honeypot,
+        "-c",
+        str(tmp_path),
+        "-m",
+        honeypot,
         "-E",
         "-d",
     ]
@@ -93,19 +98,31 @@ def run_ewsposter(honeypot, tmp_path):
     )
 
 
-@pytest.mark.parametrize("honeypot", [
-    "cowrie"
-])
-def test_honeypot_output(honeypot, tmp_path):
-    prepare_test_environment(honeypot, tmp_path)
+@pytest.mark.parametrize(
+    "honeypot, scenario",
+    [
+        ("cowrie", "failed_login"),
+        ("cowrie", "successful_login"),
+        ("cowrie", "no_login"),
+        ("cowrie", "telnet"),
+        ("cowrie", "bytestring_version"),
+        ("cowrie", "incomplete_session"),
+        ("cowrie", "repeated_login"),
+        ("cowrie", "overlapping_sessions"),
+        ("cowrie", "duplicate_connect"),
+        ("cowrie", "ignored_events"),
+    ],
+)
+def test_honeypot_output(honeypot, scenario, tmp_path):
+    fixture_dir = FIXTURES_DIR / honeypot / scenario
+
+    prepare_test_environment(honeypot, fixture_dir, tmp_path)
     run_ewsposter(honeypot, tmp_path)
 
-    expected_file = FIXTURES_DIR / honeypot / "expected.ews"
+    expected_file = fixture_dir / "expected.ews"
     output_files = list((tmp_path / "spool").glob("*.ews"))
 
-    assert len(output_files) == 1, (
-        f"Expected one EWS file, found {len(output_files)}"
-    )
+    assert len(output_files) == 1, f"Expected one EWS file, found {len(output_files)}"
 
     expected_xml = ET.canonicalize(
         from_file=expected_file,

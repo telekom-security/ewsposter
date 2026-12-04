@@ -1,0 +1,4 @@
+{"eventid":"cowrie.session.connect","src_ip":"192.0.2.1","session":"000000000004","sensor":"synthetic-cowrie","timestamp":"2025-01-01T12:03:00.000000Z","src_port":1234,"dst_ip":"10.0.0.1","dst_port":23,"protocol":"telnet"}
+{"eventid":"cowrie.session.closed","src_ip":"192.0.2.1","session":"000000000004","sensor":"synthetic-cowrie","timestamp":"2025-01-01T12:03:01.000000Z","duration":"1.0"}
+{"eventid":"cowrie.session.connect","src_ip":"192.0.2.1","session":"000000000005","sensor":"synthetic-cowrie","timestamp":"2025-01-01T12:04:00.000000Z","src_port":1234,"dst_ip":"10.0.0.1","dst_port":2323,"protocol":"telnet"}
+{"eventid":"cowrie.session.closed","src_ip":"192.0.2.1","session":"000000000005","sensor":"synthetic-cowrie","timestamp":"2025-01-01T12:04:01.000000Z","duration":"1.0"}

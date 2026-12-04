@@ -1,0 +1,8 @@
+{"eventid":"cowrie.session.connect","src_ip":"192.0.2.1","session":"000000000012","sensor":"synthetic-cowrie","timestamp":"2025-01-01T12:11:00.000000Z","src_port":1234,"dst_ip":"10.0.0.1","dst_port":22,"protocol":"ssh"}
+{"eventid":"cowrie.synthetic.unknown","src_ip":"192.0.2.1","session":"000000000012","sensor":"synthetic-cowrie","timestamp":"2025-01-01T12:11:01.000000Z"}
+{"eventid":"cowrie.login.failed","session":"000000000099","src_ip":"192.0.2.1","username":"testuser","password":"testpassword","timestamp":"2025-01-01T12:11:03.000000Z"}
+{"eventid":"cowrie.session.connect","session":"","src_ip":"192.0.2.1","src_port":1234,"dst_ip":"10.0.0.1","dst_port":22,"protocol":"ssh","timestamp":"2025-01-01T12:11:04.000000Z"}
+invalid synthetic JSON line
+{"eventid":"cowrie.session.closed","src_ip":"192.0.2.1","session":"000000000012","sensor":"synthetic-cowrie","timestamp":"2025-01-01T12:11:02.000000Z","duration":"2.0"}
+{"eventid":"cowrie.session.connect","src_ip":"192.0.2.1","session":"000000000013","sensor":"synthetic-cowrie","timestamp":"2025-01-01T12:12:00.000000Z","src_port":1234,"dst_ip":"10.0.0.1","dst_port":22,"protocol":"ssh"}
+{"eventid":"cowrie.session.closed","src_ip":"192.0.2.1","session":"000000000013","sensor":"synthetic-cowrie","timestamp":"2025-01-01T12:12:01.000000Z","duration":"1.0"}
