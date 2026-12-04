@@ -87,7 +87,7 @@ def cowrie(ECFG):
         cowrie.data('source_protocol', 'tcp')
         cowrie.data('target_protocol', 'tcp')
 
-        if cowrieSessions[session]['target_port'] == "23" or cowrieSessions[session]['target_port'] == "2323":
+        if str(cowrieSessions[session]['target_port']) in ("23", "2323"):
             cowrie.request("description", "Telnet Honeypot Cowrie")
         else:
             cowrie.request("description", "SSH Honeypot Cowrie")
