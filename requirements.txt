@@ -3,3 +3,4 @@ influxdb-client
 lxml
 requests
 xmltodict
+pytest

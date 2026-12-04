@@ -23,3 +23,5 @@ spool/
 work/
 data/
 .vscode/
+**/.venv/
+**/venv/
