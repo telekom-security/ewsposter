@@ -9,6 +9,7 @@ from modules.elog import ELog
 from modules.etoolbox import readMYcfg
 from modules.ealert import EAlert
 from modules.esend import ESend
+from modules.erun import runHoneypot
 
 from honeypots import (
     adbhoney, beelzebub, ciscoasa, citrix, conpot, cowrie, ddospot, dicompot, dionaea,
@@ -43,13 +44,13 @@ if __name__ == "__main__":
 
             if ECFG["a.modul"] and ECFG["a.modul"] == honeypotname:
                if readMYcfg(honeypotname.upper(), honeypotname, ECFG["cfgfile"]):
-                   honeypot(ECFG)
+                   runHoneypot(honeypot, ECFG, logger)
                    break
             elif ECFG["a.modul"]:
                 continue
 
             if readMYcfg(honeypotname.upper(), honeypotname, ECFG["cfgfile"]):
-                honeypot(ECFG)
+                runHoneypot(honeypot, ECFG, logger)
 
         if int(ECFG["a.loop"]) == 0:
             print(f" => EWSrun finish.")
