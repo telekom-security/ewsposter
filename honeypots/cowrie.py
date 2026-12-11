@@ -43,7 +43,7 @@ def openSessions(ECFG, action, sessions=None):
     open. Without it they could never be sent, the entry with their addresses
     and ports is gone.
     """
-    filename = ECFG['homedir'] + os.sep + 'cowrie.open'
+    filename = os.path.realpath(ECFG['homedir'] + os.sep + 'cowrie.open')  # a link (to a volume) stays a link
 
     if action == 'read':
         try:

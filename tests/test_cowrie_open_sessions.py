@@ -163,6 +163,17 @@ class OpenSessions(Harness):
         self.assertIn("adad00000009", sent)
         self.assertEqual(self.kept(), {})
 
+    def test_state_file_that_is_a_link_stays_a_link(self):
+        """ As in a container that keeps its state on a volume: cowrie.open links to a file elsewhere. """
+        elsewhere = os.path.join(self.home, "volume")
+        os.mkdir(elsewhere)
+        os.symlink(os.path.join(elsewhere, "cowrie.open"), os.path.join(self.home, "cowrie.open"))
+        self.append(start("afaf00000011", 9))
+        self.assertEqual(self.run_cowrie(), [])
+        self.assertTrue(os.path.islink(os.path.join(self.home, "cowrie.open")))
+        with open(os.path.join(elsewhere, "cowrie.open")) as f:
+            self.assertIn("afaf00000011", json.load(f))
+
     def test_unreadable_state_file_is_ignored(self):
         with open(os.path.join(self.home, "cowrie.open"), "w") as f:
             f.write("{ not json")
