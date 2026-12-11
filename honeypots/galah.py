@@ -15,7 +15,7 @@ def galah(ECFG):
         print(f"    -> Honeypot Galah set to false. Skip Honeypot.")
         return()
 
-    galahSessionIDs = galah.fileIndex('galah.session', 'read')
+    galahSessionIDs = set(galah.fileIndex('galah.session', 'read'))
     galahSessions = {}
 
     galah.alertCount('GALAH', 'reset_counter')

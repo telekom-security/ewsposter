@@ -15,7 +15,7 @@ def beelzebub(ECFG):
         print(f"    -> Honeypot Beelzebub set to false. Skip Honeypot.")
         return()
 
-    beelzebubSessionIDs = beelzebub.fileIndex('beelzebub.session', 'read')
+    beelzebubSessionIDs = set(beelzebub.fileIndex('beelzebub.session', 'read'))
     beelzebubSessions = {}
 
     beelzebub.alertCount('BEELZEBUB', 'reset_counter')

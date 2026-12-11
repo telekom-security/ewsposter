@@ -15,7 +15,7 @@ def cowrie(ECFG):
         print(f"    -> Honeypot Cowrie set to false. Skip Honeypot.")
         return()
 
-    cowrieSessionIDs = cowrie.fileIndex('cowrie.session', 'read')
+    cowrieSessionIDs = set(cowrie.fileIndex('cowrie.session', 'read'))
     cowrieSessions = {}
 
     cowrie.alertCount('COWRIE', 'reset_counter')
