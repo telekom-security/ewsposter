@@ -14,7 +14,7 @@ def adbhoney(ECFG):
         print(f"    -> Honeypot Adbhoney set to false. Skip Honeypot.")
         return()
 
-    adbhoneySessionIDs = adbhoney.fileIndex('adbhoney.session', 'read')
+    adbhoneySessionIDs = set(adbhoney.fileIndex('adbhoney.session', 'read'))
     adbhoneySessions = {}
 
     adbhoney.alertCount('ADBHONEY', 'reset_counter')

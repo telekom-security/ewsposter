@@ -39,6 +39,9 @@ class EAlert:
         self.sqlite3connect = False
         self.maxid = 0
         self.malwareindex = []
+        self.counters = {}          # (section, item) -> value, for the counters of ews.idx this instance has used
+        self.counterschanged = set()  # those ews.idx does not have yet, see flushCounters()
+        self.fileindexcache = {}    # filename -> (list, set) of its lines, see fileIndex()
         self.ewsAuth(self.ECFG["username"], self.ECFG["token"])
         print(f' => Starting {self.MODUL.title()} Honeypot Modul.')
         self.logger = ELog('EAlert')
@@ -68,6 +71,7 @@ class EAlert:
             return(lcache)
         else:
             linecache.clearcache()
+            self.flushCounters()
             return()
 
     def lineSQLITE(self, filename, linenumber=None, item='index'):
@@ -157,67 +161,108 @@ class EAlert:
 
         return(returndic)
 
-    def alertCount(self, section, counting, item='index', setto=1):
+    def readCounter(self, section, item):
         count = configparser.ConfigParser()
         count.read(self.ECFG["homedir"] + os.sep + "ews.idx")
 
-        if count.has_section(section) is False:
-            count.add_section(section)
+        if count.has_option(section, item) is True:
+            return(int(count.get(section, item)))
 
-        if count.has_option(section, item) is False:
-            count.set(section, item, str(1))
+        return(1)
 
-        if isinstance(counting, int) and counting >= 0:
-            count.set(section, item, str(counting))
+    def flushCounters(self):
+        """ write the counters changed since the last flush to ews.idx, leave all others as they are on disk """
+        if len(self.counterschanged) == 0:
+            return()
 
-        elif isinstance(counting, str) and counting == "get_counter":
-            return count.get(section, item)
+        count = configparser.ConfigParser()
+        count.read(self.ECFG["homedir"] + os.sep + "ews.idx")
 
-        elif isinstance(counting, str) and counting == "add_counter":
-            count.set(section, item, str(int(count.get(section, item)) + 1))
-
-        elif isinstance(counting, str) and counting == "set_counter":
-            count.set(section, item, str(setto))
-
-        elif isinstance(counting, str) and counting == "reset_counter":
-            count.set(section, item, str(setto))
+        for section, item in self.counterschanged:
+            if count.has_section(section) is False:
+                count.add_section(section)
+            count.set(section, item, str(self.counters[(section, item)]))
 
         with open(self.ECFG["homedir"] + os.sep + "ews.idx", 'w') as countfile:
             count.write(countfile)
-            countfile.close
 
+        self.counterschanged.clear()
+        return()
+
+    def alertCount(self, section, counting, item='index', setto=1):
+        """
+        The counters of ews.idx are kept in memory. lineREAD asks for the
+        counter and adds to it for every line of a log: reading and rewriting
+        ews.idx each time made one pass over a large log take minutes.
+        "get_counter" reads the file once, "add_counter" only counts.
+        flushCounters() writes the file: when a log has been read to its end,
+        before alerts are sent, and in finAlert. A counter that is set or
+        reset is written at once.
+        """
+        key = (section, item)
+
+        if key not in self.counters:
+            self.counters[key] = self.readCounter(section, item)
+
+        if isinstance(counting, str) and counting == "get_counter":
+            return str(self.counters[key])
+
+        if isinstance(counting, str) and counting == "add_counter":
+            self.counters[key] += 1
+            self.counterschanged.add(key)
+            return()
+
+        if isinstance(counting, int) and counting >= 0:
+            self.counters[key] = counting
+
+        elif isinstance(counting, str) and counting in ("set_counter", "reset_counter"):
+            self.counters[key] = int(setto)
+
+        self.counterschanged.add(key)
+        self.flushCounters()
         return()
 
     def fileIndex(self, filename, action, content=None):
+        """
+        The lines of an index file (the sessions already sent, ...). The file
+        is read once and then kept in memory: a honeypot modul writes one
+        line per session, and reading the whole file again for each of them
+        cost more the longer the file became.
+        """
         filename = self.ECFG['homedir'] + os.sep + filename
 
-        """ check if file exist, else create file """
-        if not os.path.isfile(filename):
-            with open(filename, "w+") as reader:
+        if filename not in self.fileindexcache:
+            """ check if file exist, else create file """
+            if not os.path.isfile(filename):
+                with open(filename, "w+") as reader:
+                    reader.close()
+
+            """ get a list of content stript newline """
+            with open(filename, "r", newline=None) as reader:
+                filelist = list(filter(None, [line.rstrip("\n") for line in reader]))
                 reader.close()
 
-        """ get a list of content stript newline """
-        with open(filename, "r", newline=None) as reader:
-            filelist = list(filter(None, [line.rstrip("\n") for line in reader]))
-            reader.close()
+            self.fileindexcache[filename] = (filelist, set(filelist))
+
+        filelist, known = self.fileindexcache[filename]
 
         if action == "read":
-            return(filelist)
+            return(list(filelist))
 
         if action == "write" and content is not None:
+            if isinstance(content, list):
+                lines = [line for line in content if line != ""]
+            elif isinstance(content, (str, int)) and content != "":
+                lines = [str(content)]
+            else:
+                lines = []
+
             with open(filename, "a+") as reader:
-                if isinstance(content, list):
-                    for line in content:
-                        if line not in filelist and line != "":
-                            reader.write(line + "\n")
-
-                if isinstance(content, str):
-                    if content not in filelist and content != "":
-                        reader.write(content + "\n")
-
-                if isinstance(content, int):
-                    if str(content) not in filelist and content != "":
-                        reader.write(str(content) + "\n")
+                for line in lines:
+                    if line not in known:
+                        reader.write(line + "\n")
+                        filelist.append(line)
+                        known.add(line)
 
                 reader.close()
 
@@ -440,6 +485,8 @@ class EAlert:
         return(True)
 
     def finAlert(self):
+        self.flushCounters()
+
         """ check for unsend EWS alerts """
         if int(self.esm.xpath('count(//Alert)')) > 0:
             self.sendAlert()
@@ -450,6 +497,9 @@ class EAlert:
         self.jesm = ''
 
     def sendAlert(self):
+        """ the alerts about to leave are of lines already counted: ews.idx has to say so, as it did before the send when every line was written to it """
+        self.flushCounters()
+
         """ Print Counter """
         if self.hcounter >= 1 and self.counter == 0:
             print(f'    -> Send {100*self.hcounter:3d} {self.MODUL} alert(s) to EWS Backend.')

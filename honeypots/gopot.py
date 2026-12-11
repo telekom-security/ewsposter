@@ -15,7 +15,7 @@ def gopot(ECFG):
         print(f"    -> Honeypot GOPot set to false. Skip Honeypot.")
         return()
 
-    gopotSessionIDs = gopot.fileIndex('gopot.session', 'read')
+    gopotSessionIDs = set(gopot.fileIndex('gopot.session', 'read'))
     gopotSessions = {}
 
     gopot.alertCount('GOPOT', 'reset_counter')
