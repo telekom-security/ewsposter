@@ -1,9 +1,65 @@
 # honeypots/cowrie.py
 
+import copy
+import json
+import os
 import time
 import re
 from modules.ealert import EAlert
-from datetime import datetime
+from datetime import datetime, timezone
+
+# A session is sent when cowrie has logged its end. One that never ends in the
+# log (cowrie was stopped) is sent once nothing has been logged for it for this
+# many seconds; cowrie itself closes an idle session after 180 at the most.
+OPEN_SESSION_WAIT = 600
+
+
+def sessionSilent(session, now=None):
+    """ seconds since the last log entry of a session, None if that cannot be told """
+    try:
+        last = datetime.fromisoformat(session['timestamp_last'])
+    except (KeyError, TypeError, ValueError):
+        return(None)
+
+    if last.tzinfo is None:
+        last = last.replace(tzinfo=timezone.utc)
+
+    return(((now or datetime.now(timezone.utc)) - last).total_seconds())
+
+
+def sessionOpen(session, now=None):
+    """ True while a session should wait: not closed yet, and cowrie still logged something for it not long ago """
+    if 'timestamp_close' in session:
+        return(False)
+
+    silent = sessionSilent(session, now)
+    return(silent is not None and silent < OPEN_SESSION_WAIT)
+
+
+def openSessions(ECFG, action, sessions=None):
+    """
+    cowrie.open holds the sessions that were not sent in the last round and
+    whose start is no longer in the log: the log was rotated while they were
+    open. Without it they could never be sent, the entry with their addresses
+    and ports is gone.
+    """
+    filename = ECFG['homedir'] + os.sep + 'cowrie.open'
+
+    if action == 'read':
+        try:
+            with open(filename, 'r') as reader:
+                content = json.load(reader)
+            return(content if isinstance(content, dict) else {})
+        except (OSError, ValueError):
+            return({})
+
+    if action == 'write':
+        with open(filename + '.tmp', 'w') as writer:
+            json.dump(sessions, writer)
+        os.replace(filename + '.tmp', filename)
+
+    return()
+
 
 def cowrie(ECFG):
     cowrie = EAlert('cowrie', ECFG)
@@ -17,6 +73,8 @@ def cowrie(ECFG):
 
     cowrieSessionIDs = set(cowrie.fileIndex('cowrie.session', 'read'))
     cowrieSessions = {}
+    cowrieCarried = openSessions(ECFG, 'read')
+    cowrieStarted = set()
 
     cowrie.alertCount('COWRIE', 'reset_counter')
 
@@ -34,8 +92,17 @@ def cowrie(ECFG):
 
         sid = line['session']
 
+        if line['eventid'] != 'cowrie.session.connect' and sid not in cowrieSessions and sid in cowrieCarried:
+            """ began in a log that has been rotated away since: go on from what was known of it then """
+            cowrieSessions[sid] = copy.deepcopy(cowrieCarried[sid])
+
+        if sid in cowrieSessions and line.get('timestamp'):
+            cowrieSessions[sid]['timestamp_last'] = line.get('timestamp')
+
         if line['eventid'] == 'cowrie.session.connect' and line['session'] not in cowrieSessions:
+            cowrieStarted.add(sid)
             cowrieSessions[sid] = {}
+            cowrieSessions[sid]['timestamp_last'] = line.get('timestamp')
             cowrieSessions[sid]['timestamp_start'] = line.get('timestamp')
             cowrieSessions[sid]['source_ip'] = line.get('src_ip')
             cowrieSessions[sid]['source_port'] = line.get('src_port')
@@ -71,9 +138,21 @@ def cowrie(ECFG):
             else:
                 cowrieSessions[sid]['version'] = line.get("version")
 
+    """ sessions of a rotated log that this log says nothing more about """
+    for sid in cowrieCarried:
+        if sid not in cowrieSessions and sid not in cowrieSessionIDs:
+            cowrieSessions[sid] = copy.deepcopy(cowrieCarried[sid])
+
     """ second loop """
 
+    cowrieSent = set()
+    cowrieNow = datetime.now(timezone.utc)
+
     for session in cowrieSessions:
+        if sessionOpen(cowrieSessions[session], cowrieNow):
+            """ still going on: an alert now would miss everything that follows, and a session is sent only once """
+            continue
+
         cowrie.data('analyzer_id', HONEYPOT['nodeid']) if 'nodeid' in HONEYPOT else None
 
         if cowrieSessions[session]['timestamp_start']:
@@ -106,9 +185,24 @@ def cowrie(ECFG):
         cowrie.adata('uuid', ECFG['uuid'])
 
         cowrie.fileIndex('cowrie.session', 'write', session)
+        cowrieSent.add(session)
 
         if cowrie.buildAlert() == "sendlimit":
             break
 
     cowrie.finAlert()
+
+    """ keep what the next round cannot read again: unsent sessions whose start is not in this log """
+    cowrieKeep = {}
+    for sid in cowrieSessions:
+        if sid in cowrieSent:
+            continue
+        if sid not in cowrieStarted:
+            cowrieKeep[sid] = cowrieCarried[sid]
+        elif sessionOpen(cowrieSessions[sid], cowrieNow):
+            cowrieKeep[sid] = cowrieSessions[sid]
+
+    if cowrieKeep or cowrieCarried:
+        openSessions(ECFG, 'write', cowrieKeep)
+
     return()
